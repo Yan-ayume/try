@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光的偏振知识挑战</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #3f51b5;
+            text-align: center;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        button {
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #303f9f;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        .fail {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .funny-message {
+            background-color: #fcf8e3;
+            color: #8a6d3b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-style: italic;
+            display: none;
+        }
+        .progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #e7f4ff;
+            border-left: 4px solid #3f51b5;
+            border-radius: 0 5px 5px 0;
+            display: none;
+        }
+        .correct-answer {
+            font-weight: bold;
+            color: #3c763d;
+        }
+        .congrats {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 20px 0;
+            color: #3f51b5;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌞 光的偏振知识挑战 🌈</h1>
+        <p>每轮3道题，答对2题即可通过。三轮不通过的话...嘿嘿，你懂的~</p>
+        
+        <div class="progress">第 <span id="round">1</span> 轮 (尝试: <span id="attempt">1</span>/3)</div>
+        
+        <div id="question1" class="question active">
+            <h3>问题 1 (容易)</h3>
+            <p id="q1-text"></p>
+            <div class="options" id="q1-options"></div>
+            <button onclick="checkAnswer(1)">提交答案</button>
+            <div id="explanation1" class="explanation">
+                <p class="correct-answer">正确答案: <span id="correct-answer1"></span></p>
+                <p>知识点: <span id="knowledge1"></span></p>
+            </div>
+        </div>
+        
+        <div id="question2" class="question">
+            <h3>问题 2 (中等)</h3>
+            <p id="q2-text"></p>
+            <div class="options" id="q2-options"></div>
+            <button onclick="checkAnswer(2)">提交答案</button>
+            <div id="explanation2" class="explanation">
+                <p class="correct-answer">正确答案: <span id="correct-answer2"></span></p>
+                <p>知识点: <span id="knowledge2"></span></p>
+            </div>
+        </div>
+        
+        <div id="question3" class="question">
+            <h3>问题 3 (困难)</h3>
+            <p id="q3-text"></p>
+            <div class="options" id="q3-options"></div>
+            <button onclick="checkAnswer(3)">提交答案</button>
+            <div id="explanation3" class="explanation">
+                <p class="correct-answer">正确答案: <span id="correct-answer3"></span></p>
+                <p>知识点: <span id="knowledge3"></span></p>
+            </div>
+        </div>
+        
+        <div id="result" class="result"></div>
+        
+        <div id="funny-message" class="funny-message"></div>
+        
+        <div id="congrats" class="congrats" style="display: none;">
+            恭喜你完成了光的偏振知识挑战！<br>
+            你已经掌握了这个主题的核心内容！
+        </div>
+        
+        <button id="next-round" style="display: none;" onclick="nextRound()">继续挑战</button>
+        <button id="restart" style="display: none;" onclick="restart()">重新开始</button>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = {
+            easy: [
+                {
+                    question: "下列哪种光不是自然偏振光？",
+                    options: ["阳光", "月光", "激光", "水面反射光"],
+                    answer: 2,
+                    explanation: "激光是人工产生的相干光，具有固定的偏振方向，不是自然偏振光。自然光(如阳光、月光)包含各个方向的偏振，而反射光(如水面的反射光)可能成为部分偏振光。"
+                },
+                {
+                    question: "光的偏振现象证明了光是什么性质的波？",
+                    options: ["纵波", "横波", "机械波", "声波"],
+                    answer: 1,
+                    explanation: "偏振是横波特有的现象，纵波(如声波)不会发生偏振。光的偏振现象证明了光是横波，因为只有横波才有振动方向的问题。"
+                },
+                {
+                    question: "偏振片允许通过的光振动方向称为偏振片的什么？",
+                    options: ["透振方向", "偏振方向", "光轴方向", "以上都是"],
+                    answer: 3,
+                    explanation: "偏振片的透振方向、偏振方向和光轴方向都是指同一个概念，即偏振片允许通过的光振动方向。不同教材可能使用不同的术语。"
+                },
+                {
+                    question: "自然光通过偏振片后，光强变为原来的多少？",
+                    options: ["不变", "1/2", "1/4", "1/8"],
+                    answer: 1,
+                    explanation: "自然光可以分解为两个相互垂直、振幅相等的偏振光。偏振片只能让其中一个方向的光振动通过，因此光强减为原来的一半。"
+                }
+            ],
+            medium: [
+                {
+                    question: "根据布儒斯特定律，当入射角等于布儒斯特角时，反射光是什么偏振光？",
+                    options: ["部分偏振光", "线偏振光", "圆偏振光", "自然光"],
+                    answer: 1,
+                    explanation: "当入射角等于布儒斯特角时，反射光是完全线偏振光，且振动方向垂直于入射面。这是布儒斯特定律的重要内容，此时反射光和折射光互相垂直。"
+                },
+                {
+                    question: "一束光强为I₀的自然光通过两个偏振化方向成30°角的偏振片后，光强为多少？",
+                    options: ["I₀/2", "3I₀/8", "I₀/4", "I₀/8"],
+                    answer: 1,
+                    explanation: "第一步：自然光通过第一个偏振片后光强为I₀/2；第二步：根据马吕斯定律I=I₀cos²θ，通过第二个偏振片后的光强为(I₀/2)*cos²30°=3I₀/8。"
+                },
+                {
+                    question: "已知某介质的折射率为1.5，布儒斯特角约为多少度？",
+                    options: ["30°", "45°", "56°", "60°"],
+                    answer: 2,
+                    explanation: "根据布儒斯特定律，tanθ_B=n₂/n₁。当光从空气(n₁≈1)入射到介质(n₂=1.5)时，θ_B=arctan(1.5)≈56°。"
+                },
+                {
+                    question: "两偏振片的偏振化方向夹角为θ，通过的光强为I₀cos²θ，这描述的是什么定律？",
+                    options: ["布儒斯特定律", "马吕斯定律", "斯涅尔定律", "菲涅尔定律"],
+                    answer: 1,
+                    explanation: "这是马吕斯定律，描述了偏振光通过检偏器后的光强变化。I=I₀cos²θ，其中I₀是入射偏振光的光强，θ是两偏振片偏振化方向的夹角。"
+                }
+            ],
+            hard: [
+                {
+                    question: "下列哪种现象与光的偏振无关？",
+                    options: ["3D电影", "液晶显示器", "彩虹的形成", "光弹性效应"],
+                    answer: 2,
+                    explanation: "彩虹的形成主要是光的折射和色散现象，与偏振关系不大。而3D电影(偏振3D技术)、液晶显示器(利用液晶分子的偏振特性)和光弹性效应(应力双折射)都与偏振密切相关。"
+                },
+                {
+                    question: "在光弹性效应中，应力双折射现象可以通过什么仪器观察？",
+                    options: ["显微镜", "望远镜", "偏振光镜", "分光计"],
+                    answer: 2,
+                    explanation: "偏振光镜是观察光弹性效应的专用仪器，由起偏器和检偏器组成。透明材料在应力作用下会产生双折射，通过偏振光镜可以观察到干涉条纹，分析应力分布。"
+                },
+                {
+                    question: "偏振太阳镜减少眩光的原理是什么？",
+                    options: ["吸收特定波长的光", "反射特定方向的光", "阻挡水平方向的偏振光", "散射入射光"],
+                    answer: 2,
+                    explanation: "水面、路面等反射的眩光大多是水平方向的偏振光。偏振太阳镜的偏振轴通常垂直放置，可以阻挡这些水平偏振光，减少眩光。"
+                },
+                {
+                    question: "在光通信中，偏振分集技术主要用于解决什么问题？",
+                    options: ["信号衰减", "偏振模色散", "光强不足", "波长漂移"],
+                    answer: 1,
+                    explanation: "偏振模色散(PMD)是光纤中由于双折射导致的不同偏振模式传输速度不同引起的色散。偏振分集技术可以检测和补偿这种色散，提高通信质量。"
+                }
+            ]
+        };
+
+        // 变量初始化
+        let currentRound = 1;
+        let attempt = 1;
+        let score = 0;
+        let currentQuestions = [];
+        let userAnswers = [null, null, null];
+        let correctAnswers = [];
+        let challengePassed = false;
+
+        // 开始新的一轮
+        function startRound() {
+            if (challengePassed) {
+                showCongrats();
+                return;
+            }
+            
+            score = 0;
+            userAnswers = [null, null, null];
+            document.getElementById('round').textContent = currentRound;
+            document.getElementById('attempt').textContent = attempt;
+            
+            // 随机选择题目
+            currentQuestions = [
+                questions.easy[Math.floor(Math.random() * questions.easy.length)],
+                questions.medium[Math.floor(Math.random() * questions.medium.length)],
+                questions.hard[Math.floor(Math.random() * questions.hard.length)]
+            ];
+            
+            correctAnswers = [
+                currentQuestions[0].answer,
+                currentQuestions[1].answer,
+                currentQuestions[2].answer
+            ];
+            
+            // 显示第一题
+            displayQuestion(1);
+        }
+
+        // 显示题目
+        function displayQuestion(num) {
+            // 隐藏所有题目和祝贺信息
+            document.querySelectorAll('.question').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.getElementById('congrats').style.display = 'none';
+            
+            // 显示当前题目
+            const q = currentQuestions[num-1];
+            document.getElementById(`q${num}-text`).textContent = q.question;
+            
+            const optionsDiv = document.getElementById(`q${num}-options`);
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `q${num}`;
+                input.value = index;
+                if (userAnswers[num-1] === index) {
+                    input.checked = true;
+                }
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(option));
+                optionsDiv.appendChild(label);
+            });
+            
+            // 隐藏解释
+            document.getElementById(`explanation${num}`).style.display = 'none';
+            
+            document.getElementById(`question${num}`).classList.add('active');
+            
+            // 隐藏结果和按钮
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('funny-message').style.display = 'none';
+            document.getElementById('next-round').style.display = 'none';
+            document.getElementById('restart').style.display = 'none';
+        }
+
+        // 检查答案
+        function checkAnswer(num) {
+            const selected = document.querySelector(`input[name="q${num}"]:checked`);
+            if (!selected) {
+                alert('请选择一个答案！');
+                return;
+            }
+            
+            userAnswers[num-1] = parseInt(selected.value);
+            
+            // 显示正确答案和解释
+            const q = currentQuestions[num-1];
+            document.getElementById(`correct-answer${num}`).textContent = q.options[q.answer];
+            document.getElementById(`knowledge${num}`).textContent = q.explanation;
+            document.getElementById(`explanation${num}`).style.display = 'block';
+            
+            // 检查是否正确
+            if (userAnswers[num-1] === correctAnswers[num-1]) {
+                score++;
+            }
+            
+            // 如果是最后一题，显示结果
+            if (num === 3) {
+                setTimeout(showResult, 1000); // 给用户时间阅读解释
+            } else {
+                // 否则显示下一题
+                setTimeout(() => displayQuestion(num + 1), 1000);
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            
+            if (score >= 2) {
+                challengePassed = true;
+                resultDiv.textContent = `恭喜！你答对了 ${score} 题，挑战成功！`;
+                resultDiv.className = 'result success';
+                showCongrats();
+            } else {
+                resultDiv.textContent = `本轮答对 ${score} 题，未达到通过标准。`;
+                resultDiv.className = 'result fail';
+                
+                if (attempt < 3) {
+                    attempt++;
+                    document.getElementById('next-round').style.display = 'inline-block';
+                    document.getElementById('next-round').textContent = '继续尝试';
+                } else {
+                    showFunnyMessage();
+                    document.getElementById('restart').style.display = 'inline-block';
+                }
+            }
+        }
+
+        // 显示祝贺信息
+        function showCongrats() {
+            document.querySelectorAll('.question').forEach(q => {
+                q.style.display = 'none';
+            });
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('congrats').style.display = 'block';
+            document.getElementById('restart').style.display = 'inline-block';
+            document.getElementById('restart').textContent = '重新挑战';
+        }
+
+        // 显示幽默提示
+        function showFunnyMessage() {
+            const messages = [
+                "看来偏振光把你绕晕了~ 别灰心，快去翻翻课本或看看视频课，回来再战！",
+                "三振出局！不过别担心，伟大的物理学家们也曾经被偏振光困扰过。快去充电吧！",
+                "啊哦~ 你的偏振知识有点'偏'了。建议看看教学视频，让知识'振'作起来！",
+                "别让偏振光'偏'了你的学习热情！休息一下，看看书，下次一定能行！",
+                "三次尝试都没过？这偏振题可能比你的头发还乱！整理一下思路再来吧~"
+            ];
+            
+            const messageDiv = document.getElementById('funny-message');
+            messageDiv.textContent = messages[Math.floor(Math.random() * messages.length)];
+            messageDiv.style.display = 'block';
+        }
+
+        // 下一轮
+        function nextRound() {
+            startRound();
+        }
+
+        // 重新开始
+        function restart() {
+            challengePassed = false;
+            currentRound = 1;
+            attempt = 1;
+            startRound();
+        }
+
+        // 初始化
+        window.onload = startRound;
+    </script>
+</body>
+</html>
